@@ -1,0 +1,33 @@
+# Core ML
+torch>=2.0.0
+torchvision>=0.15.0
+transformers>=4.35.0
+datasets<=3.6.0
+tokenizers>=0.14.0
+
+# Layout + OCR
+Pillow>=9.0.0
+pdf2image>=1.16.3
+
+# Training utilities
+accelerate>=0.24.0
+bitsandbytes>=0.41.0       # 8-bit quantization
+scipy>=1.10.0
+
+# Evaluation
+scikit-learn>=1.3.0
+numpy>=1.24.0
+
+# Config & Logging
+pyyaml>=6.0
+tqdm>=4.65.0
+wandb>=0.15.0              # optional experiment tracking
+
+# Augmentation
+albumentations>=1.3.0
+opencv-python>=4.8.0
+
+# Utilities
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0

@@ -1,0 +1,61 @@
+
+model:
+  base_model: "microsoft/layoutlmv3-base"   # LayoutLMv3 understands text + layout + vision jointly
+  num_labels: 4                              # letter, form, email, resume
+  hidden_size: 768                           # LayoutLMv3-base hidden dim
+  chunk_size: 400                            # tokens per chunk (leaves room for special tokens)
+  chunk_stride: 100                          # overlapping stride to avoid losing context at boundaries
+  max_chunks: 8                              # cap chunks per document for memory efficiency
+  aggregator_heads: 4                        # multi-head attention heads in document aggregator
+  aggregator_layers: 2                       # transformer layers in aggregator
+  dropout: 0.1
+
+data:
+  dataset_name: "aharley/rvl_cdip"          # HuggingFace Hub identifier
+  target_labels: ["letter", "form", "email", "resume"]
+  # RVL-CDIP label mapping (16 classes, 0-indexed)
+  rvl_cdip_label_map:
+    0: "letter"
+    1: "form"
+    2: "email"
+    3: "handwritten"
+    4: "advertisement"
+    5: "scientific_report"
+    6: "scientific_publication"
+    7: "specification"
+    8: "file_folder"
+    9: "news_article"
+    10: "budget"
+    11: "invoice"
+    12: "presentation"
+    13: "questionnaire"
+    14: "resume"
+    15: "memo"
+  image_size: 224                            # LayoutLMv3 expects 224x224
+  max_train_samples: 5000                    # subset for faster experimentation
+  max_val_samples: 1000
+  max_test_samples: 1000
+  num_workers: 1
+
+training:
+  output_dir: "../checkpoints"
+  epochs: 15
+  batch_size: 2                             # small due to LayoutLMv3 memory footprint
+  learning_rate: 2.0e-5                      # standard fine-tuning LR for transformer models
+  weight_decay: 0.01
+  warmup_ratio: 0.1                          # 10% warmup prevents early divergence
+  gradient_accumulation_steps: 4            # effective batch = 4*2 = 8
+  max_grad_norm: 1.0
+  fp16: true                                 # mixed precision for speed/memory
+  classification_threshold: 0.5             # sigmoid threshold for multi-label prediction
+  focal_loss_gamma: 2.0                      # focusing parameter for Focal Loss
+  focal_loss_alpha: 0.25                     # balance parameter for Focal Loss
+  save_steps: 500
+  eval_steps: 500
+  logging_steps: 50
+  seed: 42
+
+optimization:
+  quantization_bits: 8
+  benchmark_batch_size: 16
+  benchmark_runs: 50                         # number of runs to average latency over
